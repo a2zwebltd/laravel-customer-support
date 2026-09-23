@@ -46,7 +46,6 @@ class TicketsDashboard extends Component
         return view('customer-support::livewire.admin.tickets-dashboard', [
             'tickets' => $query->orderByDesc('last_activity_at')->paginate(20),
             'counts' => $this->counts($userId),
-            'accent' => config('customer-support.theme.accent', 'teal'),
         ])->layout(config('customer-support.layout', 'components.layouts.app'));
     }
 

@@ -87,7 +87,6 @@ class TicketsIndex extends Component
             'statusOptions' => TicketStatus::options(),
             'priorityOptions' => TicketPriority::options(),
             'categories' => TicketCategory::configured(),
-            'accent' => config('customer-support.theme.accent', 'teal'),
         ])->layout(config('customer-support.layout', 'components.layouts.app'));
     }
 

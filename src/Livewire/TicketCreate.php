@@ -98,7 +98,6 @@ class TicketCreate extends Component
         return view('customer-support::livewire.ticket-create', [
             'categories' => TicketCategory::configured(),
             'priorities' => TicketPriority::options(),
-            'accent' => config('customer-support.theme.accent', 'teal'),
         ])->layout(config('customer-support.layout', 'components.layouts.app'));
     }
 }

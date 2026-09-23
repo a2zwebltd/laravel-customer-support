@@ -139,7 +139,6 @@ class TicketShow extends Component
             'messages' => $messages,
             'sla' => SlaTracking::forTicket($this->ticket),
             'statusOptions' => TicketStatus::options(),
-            'accent' => config('customer-support.theme.accent', 'teal'),
         ])->layout(config('customer-support.layout', 'components.layouts.app'));
     }
 }

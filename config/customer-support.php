@@ -64,8 +64,13 @@ return [
     | Categories
     |--------------------------------------------------------------------------
     |
-    | Override here to customise the categories shown on the ticket form.
-    | Keys are persisted to the database; labels are user-facing.
+    | Override here to relabel, re-icon, reorder or hide the categories shown
+    | on the ticket form. Keys MUST be values of the TicketCategory enum
+    | (bug, question, billing, feature_request, account, other) because the
+    | column is cast to that enum. The ticket form silently saves any other
+    | key as `other`, and saving one from Nova throws a ValueError. A new
+    | category needs a new enum case, not just a new key here.
+    | Icons are Heroicon names rendered through Flux.
     |
     */
     'categories' => [
@@ -138,24 +143,18 @@ return [
     |--------------------------------------------------------------------------
     | Nova
     |--------------------------------------------------------------------------
+    |
+    | `register_resources` auto-registers the SupportTicket and
+    | SupportTicketMessage resources when laravel/nova is installed.
+    | `group` is the sidebar group name. `user_resource` is the Nova resource
+    | class used for the Customer / Assignee / Author BelongsTo fields; null
+    | falls back to App\Nova\User.
+    |
     */
     'nova' => [
         'register_resources' => true,
         'group' => 'Feedback',
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Theme
-    |--------------------------------------------------------------------------
-    |
-    | Tailwind colour token used for the accent (top border, focused button).
-    | Pick any Tailwind colour family available in your host CSS (teal, blue,
-    | purple, emerald, amber, rose, ...).
-    |
-    */
-    'theme' => [
-        'accent' => 'teal',
+        'user_resource' => null,
     ],
 
     /*

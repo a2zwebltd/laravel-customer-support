@@ -40,7 +40,7 @@ Add the trait to your `User` model:
 ```php
 use A2ZWeb\CustomerSupport\Concerns\HasSupportTickets;
 
-class User extends Authenticatable implements HasMedia
+class User extends Authenticatable
 {
     use HasSupportTickets;
 }
@@ -52,11 +52,13 @@ Define the agent gate in `AppServiceProvider::boot()`:
 Gate::define('manage-support-tickets', fn (User $user) => $user->is_admin);
 ```
 
+Without this gate nobody counts as an agent: agent replies are treated as customer replies (wrong status, no `first_response_at`) and `/support/admin` returns 403 for everyone.
+
 ## Features
 
 - Ticket statuses: Open, Pending, In Progress, Awaiting Customer, Resolved, Closed
 - Priorities: Low / Normal / High / Urgent — each with configurable SLA hours
-- Configurable categories
+- Categories with configurable labels and icons (keys come from the `TicketCategory` enum)
 - Threaded replies (`SupportTicketMessage`)
 - Internal notes (visible only to agents)
 - Attachments via `spatie/laravel-medialibrary` (on tickets and messages)
@@ -81,7 +83,23 @@ Gate::define('manage-support-tickets', fn (User $user) => $user->is_admin);
 
 ## Configuration
 
-See `config/customer-support.php`. Highlights: `user_model`, `routes`, `admin_gate`, `categories`, `sla_hours`, `mail.admin_recipients`, `attachments`, `theme.accent`.
+See `config/customer-support.php`. Highlights: `user_model`, `routes`, `admin_gate`, `categories`, `sla_hours`, `mail.admin_recipients`, `attachments`, `nova`, `layout`.
+
+- `categories` keys must be `TicketCategory` enum values (`bug`, `question`, `billing`, `feature_request`, `account`, `other`). You can relabel, re-icon, reorder or remove them. The form saves unknown keys as `other`.
+- `nova.register_resources` (default `true`), `nova.group` (default `Feedback`) and `nova.user_resource` (the Nova resource used for customer / assignee / author fields, default `App\Nova\User`).
+- `layout` (env `CUSTOMER_SUPPORT_LAYOUT`, default `components.layouts.app`) must name a layout view that exists in your app.
+
+## Styling (Tailwind v4)
+
+The views use literal Tailwind classes with a teal accent. Tailwind v4 does not scan `vendor/`, so add the package views as a source in `resources/css/app.css`, then rebuild:
+
+```css
+@source '../../vendor/a2zwebltd/laravel-customer-support/resources/views/**/*.blade.php';
+```
+
+To change the accent colour (or anything else), publish the views with `php artisan vendor:publish --tag=customer-support-views`, edit them, and add `@source '../views/vendor/customer-support/**/*.blade.php';`. Published views take precedence over the package's and `composer update` does not refresh them, so re-sync them after upgrading.
+
+> The `theme.accent` config key was removed in v1.1.0. It never reached the views.
 
 ## Cron
 
