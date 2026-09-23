@@ -116,6 +116,18 @@ Schedule::command('support:escalate-overdue')->hourly();
 composer test
 ```
 
+## AI agents (Laravel Boost)
+
+The package ships [Laravel Boost](https://github.com/laravel/boost) resources: a short guideline (`resources/boost/guidelines/core.blade.php`) and the `customer-support-development` skill (`resources/boost/skills/`). They need Boost 2 or newer in the host app:
+
+```bash
+composer require laravel/boost --dev
+php artisan boost:install            # first time
+php artisan boost:update --discover  # already using Boost
+```
+
+Select `a2zwebltd/laravel-customer-support` when Boost lists the packages.
+
 ---
 ## Security Vulnerabilities
 
