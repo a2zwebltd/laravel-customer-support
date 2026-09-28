@@ -42,7 +42,7 @@ function firstAttachment(SupportTicket $ticket): Media
 
 function attachmentUrl(SupportTicket $ticket, Media $media): string
 {
-    return route('support.attachment', ['ticket' => $ticket, 'media' => $media->getKey()]);
+    return route('support.attachment', ['ticket' => $ticket, 'media' => $media->uuid]);
 }
 
 it('streams the attachment from a private disk to the ticket owner', function () {

@@ -53,7 +53,7 @@
                         @if ($msg->getMedia(config('customer-support.attachments.collection', 'attachments'))->isNotEmpty())
                             <div class="mt-3 flex flex-wrap gap-2">
                                 @foreach ($msg->getMedia(config('customer-support.attachments.collection', 'attachments')) as $media)
-                                    <a href="{{ route($routePrefix.'attachment', ['ticket' => $ticket, 'media' => $media->getKey()]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs text-zinc-700 hover:border-[color-mix(in_oklab,var(--color-accent)_40%,transparent)] hover:text-[var(--color-accent-content)] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                    <a href="{{ route($routePrefix.'attachment', ['ticket' => $ticket, 'media' => $media->uuid]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs text-zinc-700 hover:border-[color-mix(in_oklab,var(--color-accent)_40%,transparent)] hover:text-[var(--color-accent-content)] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                                         <flux:icon.paper-clip class="size-3.5" />
                                         <span>{{ $media->file_name }}</span>
                                     </a>

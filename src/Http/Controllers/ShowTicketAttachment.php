@@ -37,7 +37,9 @@ class ShowTicketAttachment extends Controller
         $mediaModel = config('media-library.media_model', Media::class);
 
         /** @var Media $attachment */
-        $attachment = $mediaModel::query()->findOrFail($media);
+        // Addressed by the media UUID, never the sequential id: the link reveals
+        // nothing about how many files other customers have uploaded.
+        $attachment = $mediaModel::query()->where('uuid', $media)->firstOrFail();
 
         if ($attachment->collection_name !== config('customer-support.attachments.collection', 'attachments')) {
             abort(404);

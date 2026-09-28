@@ -79,7 +79,7 @@ Without this gate nobody counts as an agent: agent replies are treated as custom
 | GET | `/support` | `support.index` |
 | GET | `/support/new` | `support.create` |
 | GET | `/support/{ticket}` | `support.show` |
-| GET | `/support/{ticket}/attachments/{media}` | `support.attachment` |
+| GET | `/support/{ticket}/attachments/{media uuid}` | `support.attachment` |
 | GET | `/support/admin` | `support.admin.dashboard` |
 
 (Prefix, name prefix and middleware configurable in `config/customer-support.php`.) Views and mails build every link from `routes.name_prefix`, so a custom prefix such as `app/support` is carried into the mail buttons too. If you set `routes.enabled` to `false`, declare all five routes yourself under the same names, including `attachment`.
