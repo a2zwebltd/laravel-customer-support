@@ -46,7 +46,7 @@
             </div>
         </div>
 
-        <flux:input wire:model="subject" label="{{ __('Subject') }}" :placeholder="__('Short summary, e.g. \'Cannot generate audit\'')" required />
+        <flux:input wire:model="subject" label="{{ __('Subject') }}" :placeholder="__('Short summary, e.g. \'I cannot upload a file\'')" required />
 
         <flux:textarea wire:model="description" :label="__('Tell us what\'s happening')" rows="6" placeholder="{{ __('What did you try? What did you expect? What did you see instead?') }}" required />
 
