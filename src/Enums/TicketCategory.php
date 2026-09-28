@@ -16,16 +16,26 @@ enum TicketCategory: string
     case Account = 'account';
     case Other = 'other';
 
+    /**
+     * The translated label. A label set in config is used as the translation
+     * key, so hosts translate custom labels through their lang/*.json too.
+     */
     public function label(): string
     {
-        return (string) (config("customer-support.categories.{$this->value}.label") ?? match ($this) {
-            self::Bug => 'Bug Report',
-            self::Question => 'Question',
-            self::Billing => 'Billing & Payments',
-            self::FeatureRequest => 'Feature Request',
-            self::Account => 'Account & Access',
-            self::Other => 'Other',
-        });
+        $configured = config("customer-support.categories.{$this->value}.label");
+
+        if ($configured !== null && $configured !== '') {
+            return (string) __((string) $configured);
+        }
+
+        return match ($this) {
+            self::Bug => __('Bug Report'),
+            self::Question => __('Question'),
+            self::Billing => __('Billing & Payments'),
+            self::FeatureRequest => __('Feature Request'),
+            self::Account => __('Account & Access'),
+            self::Other => __('Other'),
+        };
     }
 
     public function icon(): string
@@ -41,6 +51,8 @@ enum TicketCategory: string
     }
 
     /**
+     * The categories shown on the form and filters, labels already translated.
+     *
      * @return array<string, array{label: string, icon: string}>
      */
     public static function configured(): array
@@ -52,6 +64,12 @@ enum TicketCategory: string
             foreach (self::cases() as $case) {
                 $configured[$case->value] = ['label' => $case->label(), 'icon' => $case->icon()];
             }
+
+            return $configured;
+        }
+
+        foreach ($configured as $key => $category) {
+            $configured[$key]['label'] = (string) __((string) ($category['label'] ?? $key));
         }
 
         return $configured;

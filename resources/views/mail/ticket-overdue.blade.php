@@ -1,16 +1,17 @@
+@php $ticketUrl = route(config('customer-support.routes.name_prefix', 'support.').'show', $ticket); @endphp
 <x-mail::message>
-# Ticket overdue — needs attention
+# {{ __('Ticket overdue — needs attention') }}
 
-Ticket **{{ $ticket->ticket_number }} — {{ $ticket->subject }}** is past its SLA and is still open.
+{!! __('Ticket **:number — :subject** is past its SLA and is still open.', ['number' => e($ticket->ticket_number), 'subject' => e($ticket->subject)]) !!}
 
-- **Status:** {{ $ticket->status->label() }}
-- **Priority:** {{ $ticket->priority->label() }}
-- **Due:** {{ $ticket->due_at?->toDayDateTimeString() }} ({{ $ticket->due_at?->diffForHumans() }})
+- **{{ __('Status') }}:** {{ $ticket->status->label() }}
+- **{{ __('Priority') }}:** {{ $ticket->priority->label() }}
+- **{{ __('Due') }}:** {{ $ticket->due_at?->toDayDateTimeString() }} ({{ $ticket->due_at?->diffForHumans() }})
 
-<x-mail::button :url="url('/support/'.$ticket->ticket_number)">
-View ticket
+<x-mail::button :url="$ticketUrl">
+{{ __('View ticket') }}
 </x-mail::button>
 
-Thanks,<br>
+{{ __('Thanks,') }}<br>
 {{ config('app.name') }}
 </x-mail::message>

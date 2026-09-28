@@ -1,14 +1,15 @@
+@php $ticketUrl = route(config('customer-support.routes.name_prefix', 'support.').'show', $ticket); @endphp
 <x-mail::message>
-# Status update on your ticket
+# {{ __('Status update on your ticket') }}
 
-Your ticket **{{ $ticket->ticket_number }} — {{ $ticket->subject }}** has been updated.
+{!! __('Your ticket **:number — :subject** has been updated.', ['number' => e($ticket->ticket_number), 'subject' => e($ticket->subject)]) !!}
 
-**Status:** {{ $previous->label() }} → **{{ $current->label() }}**
+**{{ __('Status') }}:** {{ $previous->label() }} → **{{ $current->label() }}**
 
-<x-mail::button :url="url('/support/'.$ticket->ticket_number)">
-View ticket
+<x-mail::button :url="$ticketUrl">
+{{ __('View ticket') }}
 </x-mail::button>
 
-Thanks,<br>
+{{ __('Thanks,') }}<br>
 {{ config('app.name') }}
 </x-mail::message>

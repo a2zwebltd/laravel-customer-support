@@ -20,7 +20,7 @@ class TicketResolvedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "[{$this->ticket->ticket_number}] Your ticket has been resolved",
+            subject: __('[:number] Your ticket has been resolved', ['number' => $this->ticket->ticket_number]),
             from: $this->resolveFrom(),
         );
     }

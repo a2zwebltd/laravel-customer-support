@@ -35,14 +35,14 @@ final readonly class SlaTracking
     public function humanLabel(): string
     {
         if ($this->dueAt === null) {
-            return 'No SLA';
+            return __('No SLA');
         }
 
         if ($this->breached) {
-            return 'Overdue by '.$this->humanizeMinutes($this->minutesOverdue ?? 0);
+            return __('Overdue by :time', ['time' => $this->humanizeMinutes($this->minutesOverdue ?? 0)]);
         }
 
-        return $this->humanizeMinutes($this->minutesRemaining ?? 0).' remaining';
+        return __(':time remaining', ['time' => $this->humanizeMinutes($this->minutesRemaining ?? 0)]);
     }
 
     private function humanizeMinutes(int $minutes): string

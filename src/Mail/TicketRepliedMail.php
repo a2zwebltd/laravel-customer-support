@@ -25,8 +25,8 @@ class TicketRepliedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         $subject = $this->forCustomer
-            ? "Re: [{$this->ticket->ticket_number}] {$this->ticket->subject}"
-            : "[Reply] {$this->ticket->ticket_number} — {$this->ticket->subject}";
+            ? __('Re: [:number] :subject', ['number' => $this->ticket->ticket_number, 'subject' => $this->ticket->subject])
+            : __('[Reply] :number — :subject', ['number' => $this->ticket->ticket_number, 'subject' => $this->ticket->subject]);
 
         return new Envelope(
             subject: $subject,

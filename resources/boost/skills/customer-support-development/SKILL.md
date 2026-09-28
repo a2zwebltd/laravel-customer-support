@@ -44,7 +44,7 @@ Namespace: `A2ZWeb\CustomerSupport\`. Config file: `config/customer-support.php`
    @source '../../vendor/a2zwebltd/laravel-customer-support/resources/views/**/*.blade.php';
    @source '../views/vendor/customer-support/**/*.blade.php'; /* only if views are published */
    ```
-   Check the build with `grep -o 'bg-teal-500' public/build/assets/app-*.css`.
+   Check the build with `grep -o 'color-accent' public/build/assets/app-*.css`. The views take their accent from Flux's `--color-accent`, `--color-accent-content` and `--color-accent-foreground`; without Flux, define those variables (light and dark) yourself.
 6. Sidebar link (the host owns navigation), e.g. Flux:
    ```blade
    <flux:sidebar.item icon="lifebuoy" :href="route('support.index')" :current="request()->routeIs('support.*')" wire:navigate>
@@ -53,8 +53,10 @@ Namespace: `A2ZWeb\CustomerSupport\`. Config file: `config/customer-support.php`
    ```
 7. Scheduler in `routes/console.php`: `Schedule::command('support:escalate-overdue')->hourly();`
 8. Queue: every mail implements `ShouldQueue`, so run a worker. Set `after_commit => true` on the queue connection (see Gotchas).
+9. Confidential data: set `attachments.disk` to a private disk (`local` or a private S3 bucket). Files are served through the authenticated `support.attachment` route, so no public URL is needed.
+10. Languages: translate the package's English keys in `lang/<locale>.json`. For per-customer mail language, implement `Illuminate\Contracts\Translation\HasLocalePreference` on `User` (`preferredLocale()`).
 
-Routes (prefix `routes.prefix`, names `routes.name_prefix`, middleware `['web', 'auth']`): `support.index` GET `/support`, `support.create` GET `/support/new`, `support.admin.dashboard` GET `/support/admin`, `support.show` GET `/support/{ticket}`.
+Routes (prefix `routes.prefix`, names `routes.name_prefix`, middleware `['web', 'auth']`): `support.index` GET `/support`, `support.create` GET `/support/new`, `support.admin.dashboard` GET `/support/admin`, `support.attachment` GET `/support/{ticket}/attachments/{media}`, `support.show` GET `/support/{ticket}`. With `routes.enabled` false, declare all five under the same names, `attachment` before `show`.
 
 ## API & config reference
 
@@ -104,12 +106,12 @@ Attachments are `Illuminate\Http\UploadedFile` or Livewire `TemporaryUploadedFil
 | `routes.enabled` / `prefix` / `name_prefix` / `middleware` | Views build route names from `name_prefix`, so keep the trailing dot. |
 | `admin_gate` | Gate name for "is agent". Undefined gate means nobody is an agent. |
 | `ticket_number.prefix` / `pad` | Next number = max id + 1. |
-| `categories` | Keys MUST be `TicketCategory` values. The form saves unknown keys as `other`; Nova throws a `ValueError`. Relabel, re-icon, reorder or remove only. |
+| `categories` | Keys MUST be `TicketCategory` values. The form saves unknown keys as `other`; Nova throws a `ValueError`. Relabel, re-icon, reorder or remove only. Labels pass through `__()`. |
 | `sla_hours.urgent/high/normal/low` | `due_at` is set once, at creation. |
 | `mail.from.address/name` | Env `SUPPORT_MAIL_FROM_*`; null uses the app's `mail.from`. |
 | `mail.admin_recipients` | Env `SUPPORT_ADMIN_RECIPIENTS`. Empty: no agent mails for new tickets or customer replies (the assignee still gets replies), and `support:escalate-overdue` does nothing. |
 | `mail.notifications.ticket_created/ticket_replied/status_changed/ticket_resolved/ticket_overdue` | Per-mail toggles. |
-| `attachments.enabled/disk/collection/max_size_kb/accepted_mimes` | Validated per file in the Livewire components. |
+| `attachments.enabled/disk/collection/max_size_kb/accepted_mimes` | Validated per file in the Livewire components. `disk` defaults to `public` (back-compat); use a private disk for confidential files. A new disk applies to new uploads only. |
 | `nova.register_resources` / `nova.group` / `nova.user_resource` | See Nova below. |
 | `layout` | Env `CUSTOMER_SUPPORT_LAYOUT`, default `components.layouts.app`. |
 
@@ -155,7 +157,8 @@ Make queued listeners implement `Illuminate\Contracts\Events\ShouldHandleEventsA
 
 - `php artisan vendor:publish --tag=customer-support-views` copies everything to `resources/views/vendor/customer-support/`. Publish only if you must, and delete the files you did not change.
 - Published files shadow the package views and `composer update` never refreshes them. After each upgrade, diff them against `vendor/a2zwebltd/laravel-customer-support/resources/views` and re-apply the package fixes.
-- To recolour, replace the literal `teal-*` classes in the published views. There is no accent config key.
+- To recolour, change `--color-accent` (and `-content`, `-foreground`) in the host theme. There is no accent config key, and the views need no editing. Keep new classes on the same `var(--color-accent…)` tokens instead of fixed palette colours.
+- In overridden views, keep every string in `__()` and link attachments with `route($prefix.'attachment', ['ticket' => $ticket, 'media' => $media->getKey()])`. `$media->getUrl()` fails on a private disk and leaks files on a public one.
 - File uploads: keep the one-file staging pattern from `TicketCreate` / `TicketShow`. The input is `<input type="file" wire:model="attachment">` with no `multiple`. `updatedAttachment()` validates it and appends it to `$attachments`, and `removeAttachment($index)` drops one. Livewire's S3 temporary-upload driver throws on `multiple`.
 
 ### Nova
@@ -167,7 +170,9 @@ Make queued listeners implement `Illuminate\Contracts\Events\ShouldHandleEventsA
 ## Gotchas
 
 - Mails are queued from inside `DB::transaction`. With `after_commit => false` on a real queue, a worker can pick the job up before the commit and fail with `ModelNotFoundException`. Set `'after_commit' => true` on the queue connection in `config/queue.php`.
-- `TicketsIndex` sorts by priority with `FIELD(...)`, which only exists in MySQL/MariaDB. On SQLite or Postgres the "priority" sort fails.
+- Mail to a customer with `Mail::to($user)` (the model), never `Mail::to($user->email)`: only the model carries `HasLocalePreference`. Subjects are built in `envelope()`, which Laravel runs inside the recipient locale.
+- `attachment` route: media from another ticket is a 404, internal-note files are 403 for customers, and only images, PDF and plain text open inline. Everything else downloads, so an uploaded HTML or SVG file cannot run script on your domain.
+- Translation keys are the English sentences. If you change a string in a published view, the host's `lang/*.json` entry for the old key stops matching.
 - `ticket_number` comes from the max id, so it is not safe under heavy concurrent inserts. Do not set `id` by hand.
 - `support:escalate-overdue` mails each overdue ticket once, and again only after new activity (`last_activity_at` > `overdue_notified_at`).
 - `SupportTicket::create()` alone creates no first message, fires no event and sends no mail. Always go through the actions.
@@ -219,3 +224,5 @@ it('moves the ticket to AwaitingCustomer on an agent reply', function () {
 - Page smoke tests: `$this->actingAs($user)->get(route('support.show', $ticket))->assertOk()`. They need the layout view and the Flux components to render.
 - Livewire component aliases: `customer-support.tickets-index`, `customer-support.ticket-create`, `customer-support.ticket-show`, `customer-support.admin-tickets-dashboard`.
 - Mails are queued, so use `Mail::assertQueued`, not `assertSent`. Internal notes: `Mail::assertNothingQueued()`.
+- Mail locale: with a `HasLocalePreference` user, `Mail::assertQueued(TicketCreatedMail::class, fn ($m) => $m->locale === 'pl')`.
+- Attachments: `$this->actingAs($owner)->get(route('support.attachment', ['ticket' => $ticket, 'media' => $media->id]))->assertOk()`, and `assertForbidden()` for another customer. Use `Storage::fake('local')` with `attachments.disk` set to `local`.

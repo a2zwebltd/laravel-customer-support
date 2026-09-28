@@ -93,9 +93,11 @@ class CreateTicket
             return;
         }
 
-        $customerEmail = optional($ticket->user)->email;
-        if ($customerEmail) {
-            Mail::to($customerEmail)->queue(new TicketCreatedMail($ticket, forAgent: false));
+        // Pass the model, not the address, so a HasLocalePreference user gets
+        // the mail in their own language. Admin addresses use the app locale.
+        $customer = $ticket->user;
+        if ($customer && $customer->email) {
+            Mail::to($customer)->queue(new TicketCreatedMail($ticket, forAgent: false));
         }
 
         $admins = (array) config('customer-support.mail.admin_recipients', []);

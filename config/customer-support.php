@@ -70,7 +70,8 @@ return [
     | column is cast to that enum. The ticket form silently saves any other
     | key as `other`, and saving one from Nova throws a ValueError. A new
     | category needs a new enum case, not just a new key here.
-    | Icons are Heroicon names rendered through Flux.
+    | Icons are Heroicon names rendered through Flux. Labels pass through
+    | __(), so translate them in your lang/*.json like any other string.
     |
     */
     'categories' => [
@@ -121,6 +122,17 @@ return [
     |--------------------------------------------------------------------------
     | Attachments (spatie/laravel-medialibrary)
     |--------------------------------------------------------------------------
+    |
+    | The UI links attachments through the authenticated `{name_prefix}attachment`
+    | route, which checks the ticket and message policies and streams the file
+    | from its disk. Any disk works: 'public', a private local disk or S3.
+    |
+    | `disk` defaults to 'public' for backwards compatibility, but files on a
+    | public disk can still be fetched by anyone who learns their URL. For
+    | confidential data use a private disk (e.g. 'local' or a private S3
+    | bucket). Changing the disk applies to new uploads only; move existing
+    | files and update `media.disk` yourself.
+    |
     */
     'attachments' => [
         'enabled' => true,

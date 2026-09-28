@@ -51,19 +51,20 @@ class ChangeTicketStatus
 
     private function sendNotifications(SupportTicket $ticket, TicketStatus $previous, TicketStatus $current): void
     {
-        $customerEmail = optional($ticket->user)->email;
-        if (! $customerEmail) {
+        // The model (not the address) lets Laravel apply HasLocalePreference.
+        $customer = $ticket->user;
+        if (! $customer || ! $customer->email) {
             return;
         }
 
         if ($current === TicketStatus::Resolved && config('customer-support.mail.notifications.ticket_resolved', true)) {
-            Mail::to($customerEmail)->queue(new TicketResolvedMail($ticket));
+            Mail::to($customer)->queue(new TicketResolvedMail($ticket));
 
             return;
         }
 
         if (config('customer-support.mail.notifications.status_changed', true)) {
-            Mail::to($customerEmail)->queue(new TicketStatusChangedMail($ticket, $previous, $current));
+            Mail::to($customer)->queue(new TicketStatusChangedMail($ticket, $previous, $current));
         }
     }
 }

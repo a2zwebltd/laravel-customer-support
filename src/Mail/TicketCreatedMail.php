@@ -20,8 +20,8 @@ class TicketCreatedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         $subject = $this->forAgent
-            ? "[New Ticket] {$this->ticket->ticket_number} — {$this->ticket->subject}"
-            : "We received your ticket {$this->ticket->ticket_number}";
+            ? __('[New Ticket] :number — :subject', ['number' => $this->ticket->ticket_number, 'subject' => $this->ticket->subject])
+            : __('We received your ticket :number', ['number' => $this->ticket->ticket_number]);
 
         return new Envelope(
             subject: $subject,

@@ -116,9 +116,10 @@ class ReplyToTicket
         }
 
         if ($fromAgent) {
-            $recipient = optional($ticket->user)->email;
-            if ($recipient) {
-                Mail::to($recipient)->queue(new TicketRepliedMail($ticket, $message, forCustomer: true));
+            // The model (not the address) lets Laravel apply HasLocalePreference.
+            $customer = $ticket->user;
+            if ($customer && $customer->email) {
+                Mail::to($customer)->queue(new TicketRepliedMail($ticket, $message, forCustomer: true));
             }
 
             return;

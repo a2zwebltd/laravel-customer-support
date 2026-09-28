@@ -14,12 +14,12 @@ enum TicketStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Open => 'Open',
-            self::Pending => 'Pending',
-            self::InProgress => 'In Progress',
-            self::AwaitingCustomer => 'Awaiting Customer',
-            self::Resolved => 'Resolved',
-            self::Closed => 'Closed',
+            self::Open => __('Open'),
+            self::Pending => __('Pending'),
+            self::InProgress => __('In Progress'),
+            self::AwaitingCustomer => __('Awaiting Customer'),
+            self::Resolved => __('Resolved'),
+            self::Closed => __('Closed'),
         };
     }
 

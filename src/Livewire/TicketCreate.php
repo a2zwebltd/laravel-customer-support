@@ -88,7 +88,7 @@ class TicketCreate extends Component
             attachments: array_map(fn ($u) => $u, $this->attachments),
         ));
 
-        session()->flash('status', "Ticket {$ticket->ticket_number} created — we'll be in touch soon.");
+        session()->flash('status', __("Ticket :number created. We'll be in touch soon.", ['number' => $ticket->ticket_number]));
 
         $this->redirectRoute(config('customer-support.routes.name_prefix', 'support.').'show', ['ticket' => $ticket->ticket_number], navigate: true);
     }

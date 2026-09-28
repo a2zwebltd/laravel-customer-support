@@ -1,13 +1,13 @@
 <div class="flex w-full flex-1 flex-col gap-6">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <flux:heading size="xl">Agent dashboard</flux:heading>
+            <flux:heading size="xl">{{ __('Agent dashboard') }}</flux:heading>
             <flux:text class="mt-1 text-zinc-500 dark:text-zinc-400">
-                Triage and respond to support tickets across the queue.
+                {{ __('Triage and respond to support tickets across the queue.') }}
             </flux:text>
         </div>
         <flux:button :href="route(config('customer-support.routes.name_prefix', 'support.').'index')" variant="subtle" icon="inbox" wire:navigate>
-            Customer view
+            {{ __('Customer view') }}
         </flux:button>
     </div>
 
@@ -15,10 +15,10 @@
     <div class="flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-white p-1 shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900">
         @php
             $tabs = [
-                'all' => ['label' => 'All', 'icon' => 'queue-list'],
-                'unassigned' => ['label' => 'Unassigned', 'icon' => 'user-minus'],
-                'mine' => ['label' => 'Assigned to me', 'icon' => 'user'],
-                'overdue' => ['label' => 'Overdue', 'icon' => 'exclamation-triangle'],
+                'all' => ['label' => __('All'), 'icon' => 'queue-list'],
+                'unassigned' => ['label' => __('Unassigned'), 'icon' => 'user-minus'],
+                'mine' => ['label' => __('Assigned to me'), 'icon' => 'user'],
+                'overdue' => ['label' => __('Overdue'), 'icon' => 'exclamation-triangle'],
             ];
         @endphp
         @foreach ($tabs as $key => $meta)
@@ -27,12 +27,12 @@
                 wire:click="setTab('{{ $key }}')"
                 class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition
                     {{ $tab === $key
-                        ? 'bg-teal-500 text-white shadow-sm'
+                        ? 'bg-[var(--color-accent)] text-[var(--color-accent-foreground)] shadow-sm'
                         : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800' }}"
             >
                 <flux:icon name="{{ $meta['icon'] }}" class="size-4" />
                 <span>{{ $meta['label'] }}</span>
-                <span class="ml-1 rounded-full {{ $tab === $key ? 'bg-white/20 text-white' : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300' }} px-1.5 text-xs">
+                <span class="ml-1 rounded-full {{ $tab === $key ? 'bg-[color-mix(in_oklab,var(--color-accent-foreground)_20%,transparent)] text-[var(--color-accent-foreground)]' : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300' }} px-1.5 text-xs">
                     {{ $counts[$key] ?? 0 }}
                 </span>
             </button>
@@ -41,23 +41,23 @@
 
     @if ($tickets->isEmpty())
         <div class="flex flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-gradient-to-br from-zinc-50 via-white to-zinc-50 px-6 py-16 text-center dark:border-zinc-700/80 dark:from-zinc-800/80 dark:via-zinc-900 dark:to-zinc-800/80">
-            <div class="mb-4 flex size-14 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-900/20">
-                <flux:icon.check-circle class="size-7 text-teal-500" />
+            <div class="mb-4 flex size-14 items-center justify-center rounded-2xl bg-[color-mix(in_oklab,var(--color-accent)_10%,transparent)]">
+                <flux:icon.check-circle class="size-7 text-[var(--color-accent-content)]" />
             </div>
-            <flux:heading size="lg" class="mb-1">All clear</flux:heading>
-            <flux:text class="max-w-sm text-zinc-500 dark:text-zinc-400">No tickets in this queue.</flux:text>
+            <flux:heading size="lg" class="mb-1">{{ __('All clear') }}</flux:heading>
+            <flux:text class="max-w-sm text-zinc-500 dark:text-zinc-400">{{ __('No tickets in this queue.') }}</flux:text>
         </div>
     @else
         <div class="overflow-hidden rounded-2xl border border-zinc-200 bg-white px-4 shadow-sm dark:border-zinc-700/80 dark:bg-zinc-900">
             <flux:table>
                 <flux:table.columns>
-                    <flux:table.column>Ticket</flux:table.column>
-                    <flux:table.column>Customer</flux:table.column>
-                    <flux:table.column>Priority</flux:table.column>
-                    <flux:table.column>Status</flux:table.column>
-                    <flux:table.column>Assignee</flux:table.column>
-                    <flux:table.column>SLA</flux:table.column>
-                    <flux:table.column>Last activity</flux:table.column>
+                    <flux:table.column>{{ __('Ticket') }}</flux:table.column>
+                    <flux:table.column>{{ __('Customer') }}</flux:table.column>
+                    <flux:table.column>{{ __('Priority') }}</flux:table.column>
+                    <flux:table.column>{{ __('Status') }}</flux:table.column>
+                    <flux:table.column>{{ __('Assignee') }}</flux:table.column>
+                    <flux:table.column>{{ __('SLA') }}</flux:table.column>
+                    <flux:table.column>{{ __('Last activity') }}</flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
                     @foreach ($tickets as $ticket)
@@ -79,13 +79,13 @@
                                 @if ($ticket->assignee)
                                     {{ $ticket->assignee->name ?? $ticket->assignee->email }}
                                 @else
-                                    <span class="text-zinc-400">Unassigned</span>
+                                    <span class="text-zinc-400">{{ __('Unassigned') }}</span>
                                 @endif
                             </flux:table.cell>
                             <flux:table.cell class="align-middle">
                                 @if ($ticket->due_at && $ticket->status->isOpen())
                                     @if ($ticket->isOverdue())
-                                        <span class="text-red-600 dark:text-red-400">Overdue</span>
+                                        <span class="text-red-600 dark:text-red-400">{{ __('Overdue') }}</span>
                                     @else
                                         {{ $ticket->due_at->diffForHumans() }}
                                     @endif

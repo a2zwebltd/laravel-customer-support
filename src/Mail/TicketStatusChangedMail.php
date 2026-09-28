@@ -25,7 +25,7 @@ class TicketStatusChangedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "[{$this->ticket->ticket_number}] Status updated to {$this->current->label()}",
+            subject: __('[:number] Status updated to :status', ['number' => $this->ticket->ticket_number, 'status' => $this->current->label()]),
             from: $this->resolveFrom(),
         );
     }

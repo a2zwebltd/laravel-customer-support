@@ -1,25 +1,26 @@
+@php $ticketUrl = route(config('customer-support.routes.name_prefix', 'support.').'show', $ticket); @endphp
 <x-mail::message>
 @if ($forCustomer)
-# New reply on your ticket
+# {{ __('New reply on your ticket') }}
 
-We've added a new reply to your ticket **{{ $ticket->ticket_number }} — {{ $ticket->subject }}**.
+{!! __("We've added a new reply to your ticket **:number — :subject**.", ['number' => e($ticket->ticket_number), 'subject' => e($ticket->subject)]) !!}
 
 > {{ $message->body }}
 
-<x-mail::button :url="url('/support/'.$ticket->ticket_number)">
-Open ticket
+<x-mail::button :url="$ticketUrl">
+{{ __('Open ticket') }}
 </x-mail::button>
 
-You can reply by visiting the ticket page above.
+{{ __('You can reply by visiting the ticket page above.') }}
 @else
-# Customer replied to ticket {{ $ticket->ticket_number }}
+# {{ __('Customer replied to ticket :number', ['number' => $ticket->ticket_number]) }}
 
-**{{ $ticket->user?->name ?? $ticket->user?->email ?? 'Customer' }}** sent a new reply on **{{ $ticket->subject }}**.
+{!! __('**:name** sent a new reply on **:subject**.', ['name' => e($ticket->user?->name ?? $ticket->user?->email ?? __('Customer')), 'subject' => e($ticket->subject)]) !!}
 
 > {{ $message->body }}
 
-<x-mail::button :url="url('/support/'.$ticket->ticket_number)">
-View ticket
+<x-mail::button :url="$ticketUrl">
+{{ __('View ticket') }}
 </x-mail::button>
 @endif
 </x-mail::message>

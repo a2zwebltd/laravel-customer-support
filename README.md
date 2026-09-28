@@ -67,7 +67,9 @@ Without this gate nobody counts as an agent: agent replies are treated as custom
 - Mail notifications: created / replied / status-changed / resolved (markdown, queueable)
 - Domain events: `TicketCreated`, `TicketReplied`, `TicketStatusChanged`, `TicketAssigned`
 - Policies on ticket + message resources
-- Livewire + Flux UI (teal accent, dark-mode aware)
+- Livewire + Flux UI that picks up your Flux accent colour (dark-mode aware)
+- Every user-facing string translatable through your `lang/*.json`; customer mails go out in the customer's locale
+- Attachments served through an authenticated, policy-checked route, so a private disk works out of the box
 - Nova resources auto-registered when Nova is installed
 
 ## Routes
@@ -77,9 +79,10 @@ Without this gate nobody counts as an agent: agent replies are treated as custom
 | GET | `/support` | `support.index` |
 | GET | `/support/new` | `support.create` |
 | GET | `/support/{ticket}` | `support.show` |
+| GET | `/support/{ticket}/attachments/{media}` | `support.attachment` |
 | GET | `/support/admin` | `support.admin.dashboard` |
 
-(Prefix and middleware configurable in `config/customer-support.php`.)
+(Prefix, name prefix and middleware configurable in `config/customer-support.php`.) Views and mails build every link from `routes.name_prefix`, so a custom prefix such as `app/support` is carried into the mail buttons too. If you set `routes.enabled` to `false`, declare all five routes yourself under the same names, including `attachment`.
 
 ## Configuration
 
@@ -89,15 +92,78 @@ See `config/customer-support.php`. Highlights: `user_model`, `routes`, `admin_ga
 - `nova.register_resources` (default `true`), `nova.group` (default `Feedback`) and `nova.user_resource` (the Nova resource used for customer / assignee / author fields, default `App\Nova\User`).
 - `layout` (env `CUSTOMER_SUPPORT_LAYOUT`, default `components.layouts.app`) must name a layout view that exists in your app.
 
+### Attachments and private disks
+
+Attachments are stored with `spatie/laravel-medialibrary` on `attachments.disk`. The UI never links a public file URL. It links `support.attachment`, which:
+
+- checks that the file belongs to that ticket or one of its messages (anything else is a 404),
+- authorises `view` through the message policy, so internal-note files are agent-only and other customers get a 403,
+- streams the file from its disk (local, private S3 or public) with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`. Images, PDFs and plain text open inline, everything else downloads. Add `?download=1` to force a download.
+
+`disk` stays `public` by default for backwards compatibility. Anyone who learns a public-disk URL can still fetch the file, so for confidential data use a private disk:
+
+```php
+'attachments' => [
+    'disk' => 'local', // or a private S3 disk
+    // ...
+],
+```
+
+The setting applies to new uploads. Existing files stay on their old disk (the `media.disk` column) and are still served through the route.
+
+### Translations
+
+Every user-facing string in the views, mails, mail subjects, enum labels (status, priority, category) and SLA labels goes through `__()` with the English sentence as the key and `:placeholders` for values, e.g. `__('We received your ticket :number', ['number' => ...])`. The package ships no lang files. Translate the keys you need in your app's `lang/pl.json`, `lang/de.json` and so on:
+
+```json
+{
+    "We received your ticket :number": "Otrzymaliśmy Twoje zgłoszenie :number",
+    "Open a support ticket": "Otwórz zgłoszenie",
+    "Overdue by :time": "Po terminie o :time"
+}
+```
+
+Category labels set in `categories` are used as translation keys as well.
+
+### Mail locale
+
+Customer mails are addressed to the user model (`Mail::to($user)`), not to a bare address. If your `User` implements `Illuminate\Contracts\Translation\HasLocalePreference`, Laravel renders the subject and body in `preferredLocale()`:
+
+```php
+class User extends Authenticatable implements HasLocalePreference
+{
+    public function preferredLocale(): string
+    {
+        return $this->locale ?? config('app.locale');
+    }
+}
+```
+
+Agent mails go to the addresses in `mail.admin_recipients` and use the app locale.
+
 ## Styling (Tailwind v4)
 
-The views use literal Tailwind classes with a teal accent. Tailwind v4 does not scan `vendor/`, so add the package views as a source in `resources/css/app.css`, then rebuild:
+Accent colours come from Flux's theme variables, through Tailwind arbitrary values such as `bg-[var(--color-accent)]`, `text-[var(--color-accent-content)]`, `text-[var(--color-accent-foreground)]` and `color-mix()` tints of `--color-accent`. The support pages therefore follow your brand: set the accent once in your theme and they pick it up, in light and dark mode.
+
+```css
+@theme {
+    --color-accent: var(--color-indigo-600);
+    --color-accent-content: var(--color-indigo-700);
+    --color-accent-foreground: var(--color-white);
+}
+```
+
+Without Flux, define those three variables yourself (plus their dark-mode values).
+
+Tailwind v4 does not scan `vendor/`, so add the package views as a source in `resources/css/app.css`, then rebuild:
 
 ```css
 @source '../../vendor/a2zwebltd/laravel-customer-support/resources/views/**/*.blade.php';
 ```
 
-To change the accent colour (or anything else), publish the views with `php artisan vendor:publish --tag=customer-support-views`, edit them, and add `@source '../views/vendor/customer-support/**/*.blade.php';`. Published views take precedence over the package's and `composer update` does not refresh them, so re-sync them after upgrading.
+To change anything else, publish the views with `php artisan vendor:publish --tag=customer-support-views`, edit them, and add `@source '../views/vendor/customer-support/**/*.blade.php';`. Published views take precedence over the package's and `composer update` does not refresh them, so re-sync them after upgrading.
+
+> Up to v1.1 the views used a fixed teal accent. Since v1.2.0 they use your Flux accent.
 
 > The `theme.accent` config key was removed in v1.1.0. It never reached the views.
 

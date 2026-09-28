@@ -1,40 +1,41 @@
+@php $ticketUrl = route(config('customer-support.routes.name_prefix', 'support.').'show', $ticket); @endphp
 <x-mail::message>
 @if ($forAgent)
-# New support ticket — {{ $ticket->ticket_number }}
+# {{ __('New support ticket — :number', ['number' => $ticket->ticket_number]) }}
 
-A new support ticket was just submitted by **{{ $ticket->user?->name ?? $ticket->user?->email ?? 'a customer' }}**.
+{!! __('A new support ticket was just submitted by **:name**.', ['name' => e($ticket->user?->name ?? $ticket->user?->email ?? __('a customer'))]) !!}
 
-**Subject:** {{ $ticket->subject }}
-**Category:** {{ $ticket->category->label() }}
-**Priority:** {{ $ticket->priority->label() }}
-**SLA due:** {{ optional($ticket->due_at)->format('Y-m-d H:i') ?? '—' }}
+**{{ __('Subject') }}:** {{ $ticket->subject }}
+**{{ __('Category') }}:** {{ $ticket->category->label() }}
+**{{ __('Priority') }}:** {{ $ticket->priority->label() }}
+**{{ __('SLA due') }}:** {{ optional($ticket->due_at)->format('Y-m-d H:i') ?? '—' }}
 
 > {{ \Illuminate\Support\Str::limit($ticket->description, 600) }}
 
-<x-mail::button :url="url('/support/'.$ticket->ticket_number)">
-View ticket
+<x-mail::button :url="$ticketUrl">
+{{ __('View ticket') }}
 </x-mail::button>
 
 @else
-# Thanks — we got your ticket
+# {{ __('Thanks, we got your ticket') }}
 
-Hi {{ $ticket->user?->name ?? '' }},
+{{ __('Hi :name,', ['name' => $ticket->user?->name ?? '']) }}
 
-We've received your support ticket. A member of our team will get back to you as soon as possible.
+{{ __("We've received your support ticket. A member of our team will get back to you as soon as possible.") }}
 
-**Ticket number:** {{ $ticket->ticket_number }}
-**Subject:** {{ $ticket->subject }}
-**Priority:** {{ $ticket->priority->label() }}
+**{{ __('Ticket number') }}:** {{ $ticket->ticket_number }}
+**{{ __('Subject') }}:** {{ $ticket->subject }}
+**{{ __('Priority') }}:** {{ $ticket->priority->label() }}
 
-Here's a copy of what you sent us:
+{{ __("Here's a copy of what you sent us:") }}
 
 > {{ \Illuminate\Support\Str::limit($ticket->description, 600) }}
 
-<x-mail::button :url="url('/support/'.$ticket->ticket_number)">
-View ticket
+<x-mail::button :url="$ticketUrl">
+{{ __('View ticket') }}
 </x-mail::button>
 
-Thanks for reaching out,<br>
+{{ __('Thanks for reaching out,') }}<br>
 {{ config('app.name') }}
 @endif
 </x-mail::message>
