@@ -100,7 +100,7 @@ Attachments are stored with `spatie/laravel-medialibrary` on `attachments.disk`.
 - authorises `view` through the message policy, so internal-note files are agent-only and other customers get a 403,
 - streams the file from its disk (local, private S3 or public) with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`. Images, PDFs and plain text open inline, everything else downloads. Add `?download=1` to force a download.
 
-`disk` stays `public` by default for backwards compatibility. Anyone who learns a public-disk URL can still fetch the file, so for confidential data use a private disk:
+`disk` defaults to the private `local` disk (env `CUSTOMER_SUPPORT_ATTACHMENTS_DISK`). Don't use `public`: anyone who learns a public-disk URL can fetch the file without the ticket policy, and the web server would serve it from your own origin.
 
 ```php
 'attachments' => [
@@ -109,7 +109,9 @@ Attachments are stored with `spatie/laravel-medialibrary` on `attachments.disk`.
 ],
 ```
 
-The setting applies to new uploads. Existing files stay on their old disk (the `media.disk` column) and are still served through the route.
+The setting applies to new uploads. Existing files stay on their old disk (the `media.disk` column) and are still served through the route; move them and update `media.disk` to make them private.
+
+Stored file names are a slug of the original name plus an extension taken from the detected content type (`Invoice March.HTML` holding a PNG is stored as `invoice-march.png`), so an upload is always served as what it actually is.
 
 ### Translations
 

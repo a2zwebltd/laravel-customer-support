@@ -2,6 +2,21 @@
 
 All notable changes to `a2zwebltd/laravel-customer-support` are documented here.
 
+## v1.3.0
+
+### Security
+
+- **Attachments are private by default.** `attachments.disk` now defaults to the private `local` disk (env `CUSTOMER_SUPPORT_ATTACHMENTS_DISK`) instead of `public`. On a public disk every attachment was reachable at `/storage/{id}/{name}` without the ticket policy. New uploads go to the new disk; existing files keep their `media.disk` and are still served through `support.attachment`. Move them yourself to make them private.
+- **Stored file names no longer trust the client.** Attachments are stored as a slug of the original name plus an extension taken from the detected content type (`AttachmentFileName`), so a GIF/HTML polyglot named `x.html` is stored as `x.gif` and can never be served as HTML.
+
+### Upgrade notes
+
+- If you relied on attachments being on `public` (e.g. linking `$media->getUrl()`), set `CUSTOMER_SUPPORT_ATTACHMENTS_DISK=public` temporarily and switch those links to `route('support.attachment', ['ticket' => $ticket, 'media' => $media->uuid])`.
+
+### Fixed
+
+- Boost guideline and skill now link attachments by `$media->uuid`, matching the route since v1.2.1 (they still said `$media->id`).
+
 ## v1.2.0
 
 ### Added

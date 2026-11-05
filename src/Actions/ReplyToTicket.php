@@ -8,6 +8,7 @@ use A2ZWeb\CustomerSupport\Events\TicketReplied;
 use A2ZWeb\CustomerSupport\Mail\TicketRepliedMail;
 use A2ZWeb\CustomerSupport\Models\SupportTicket;
 use A2ZWeb\CustomerSupport\Models\SupportTicketMessage;
+use A2ZWeb\CustomerSupport\Support\AttachmentFileName;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -87,14 +88,16 @@ class ReplyToTicket
     {
         if ($file instanceof TemporaryUploadedFile) {
             $message->addMediaFromString($file->get())
-                ->usingFileName($file->getClientOriginalName())
+                ->usingFileName(AttachmentFileName::for($file))
                 ->toMediaCollection($collection);
 
             return;
         }
 
         if ($file instanceof UploadedFile) {
-            $message->addMedia($file)->toMediaCollection($collection);
+            $message->addMedia($file)
+                ->usingFileName(AttachmentFileName::for($file))
+                ->toMediaCollection($collection);
         }
     }
 

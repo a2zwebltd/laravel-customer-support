@@ -36,7 +36,7 @@ function ticketOwnedBy(User $user)
 }
 
 it('appends a single uploaded file to attachments and clears the staging slot', function () {
-    Storage::fake('public');
+    Storage::fake('local');
     $user = User::factory()->create();
     $ticket = ticketOwnedBy($user);
 
@@ -49,7 +49,7 @@ it('appends a single uploaded file to attachments and clears the staging slot', 
 });
 
 it('appends files one at a time instead of replacing them', function () {
-    Storage::fake('public');
+    Storage::fake('local');
     $user = User::factory()->create();
     $ticket = ticketOwnedBy($user);
 
@@ -62,7 +62,7 @@ it('appends files one at a time instead of replacing them', function () {
 });
 
 it('rejects a file that exceeds the configured size limit', function () {
-    Storage::fake('public');
+    Storage::fake('local');
     config()->set('customer-support.attachments.max_size_kb', 100);
     $user = User::factory()->create();
     $ticket = ticketOwnedBy($user);
@@ -76,7 +76,7 @@ it('rejects a file that exceeds the configured size limit', function () {
 });
 
 it('removes an attachment by index and reindexes the list', function () {
-    Storage::fake('public');
+    Storage::fake('local');
     $user = User::factory()->create();
     $ticket = ticketOwnedBy($user);
 
@@ -91,7 +91,7 @@ it('removes an attachment by index and reindexes the list', function () {
 });
 
 it('attaches staged files as media on the new message and resets state', function () {
-    Storage::fake('public');
+    Storage::fake('local');
     $user = User::factory()->create();
     $ticket = ticketOwnedBy($user);
 
@@ -119,7 +119,7 @@ it('attaches a staged file regardless of the livewire temporary upload disk', fu
     // temp file. (Storage::fake is always local-backed, so it can't reproduce
     // S3's missing-local-path quirk exactly; this guards the disk-agnostic
     // contract and content integrity across disks.)
-    Storage::fake('public');
+    Storage::fake('local');
     Storage::fake($tempDisk);
     config()->set('livewire.temporary_file_upload.disk', $tempDisk);
 
@@ -138,8 +138,8 @@ it('attaches a staged file regardless of the livewire temporary upload disk', fu
 
     expect($media)->not->toBeNull()
         ->and($media->file_name)->toBe('proof.png')
-        ->and($media->disk)->toBe('public')
-        ->and(Storage::disk('public')->exists($media->getPathRelativeToRoot()))->toBeTrue();
+        ->and($media->disk)->toBe('local')
+        ->and(Storage::disk('local')->exists($media->getPathRelativeToRoot()))->toBeTrue();
 })->with([
     'local temp disk (dev)' => 'local',
     'dedicated s3 temp disk (prod)' => 's3',

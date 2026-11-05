@@ -11,7 +11,7 @@ Helpdesk engine: support tickets, threaded replies, internal notes, attachments,
 - Published views in `resources/views/vendor/customer-support` shadow the package views and `composer update` does not refresh them. Re-sync them after every package upgrade.
 - Never put `multiple` on a Livewire file input: the S3 temporary-upload driver rejects it. Use the one-file `attachment` staging property instead.
 - Every user-facing string goes through `__()` with English sentences as keys: translate them in the host's `lang/*.json`. Customer mails follow the user model's `HasLocalePreference::preferredLocale()`; agent mails use the app locale.
-- For confidential attachments set `attachments.disk` to a private disk (`local`, private S3). Link files only via `route('support.attachment', ['ticket' => $ticket, 'media' => $media->id])`, never `$media->getUrl()`.
+- Keep `attachments.disk` private (default `local`, or private S3), never `public`. Link files only via `route('support.attachment', ['ticket' => $ticket, 'media' => $media->uuid])` (the route resolves the media UUID), never `$media->getUrl()`.
 - Schedule `support:escalate-overdue` hourly. All mails are queued: a queue worker and `SUPPORT_ADMIN_RECIPIENTS` are required.
 @endverbatim
 

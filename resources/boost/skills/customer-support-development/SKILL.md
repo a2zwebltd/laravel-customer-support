@@ -53,7 +53,7 @@ Namespace: `A2ZWeb\CustomerSupport\`. Config file: `config/customer-support.php`
    ```
 7. Scheduler in `routes/console.php`: `Schedule::command('support:escalate-overdue')->hourly();`
 8. Queue: every mail implements `ShouldQueue`, so run a worker. Set `after_commit => true` on the queue connection (see Gotchas).
-9. Confidential data: set `attachments.disk` to a private disk (`local` or a private S3 bucket). Files are served through the authenticated `support.attachment` route, so no public URL is needed.
+9. Attachments are private by default (`attachments.disk` = `local`, env `CUSTOMER_SUPPORT_ATTACHMENTS_DISK`); a private S3 bucket works too. Never set it to `public`. Files are served through the authenticated `support.attachment` route, so no public URL is needed.
 10. Languages: translate the package's English keys in `lang/<locale>.json`. For per-customer mail language, implement `Illuminate\Contracts\Translation\HasLocalePreference` on `User` (`preferredLocale()`).
 
 Routes (prefix `routes.prefix`, names `routes.name_prefix`, middleware `['web', 'auth']`): `support.index` GET `/support`, `support.create` GET `/support/new`, `support.admin.dashboard` GET `/support/admin`, `support.attachment` GET `/support/{ticket}/attachments/{media}`, `support.show` GET `/support/{ticket}`. With `routes.enabled` false, declare all five under the same names, `attachment` before `show`.
@@ -111,7 +111,7 @@ Attachments are `Illuminate\Http\UploadedFile` or Livewire `TemporaryUploadedFil
 | `mail.from.address/name` | Env `SUPPORT_MAIL_FROM_*`; null uses the app's `mail.from`. |
 | `mail.admin_recipients` | Env `SUPPORT_ADMIN_RECIPIENTS`. Empty: no agent mails for new tickets or customer replies (the assignee still gets replies), and `support:escalate-overdue` does nothing. |
 | `mail.notifications.ticket_created/ticket_replied/status_changed/ticket_resolved/ticket_overdue` | Per-mail toggles. |
-| `attachments.enabled/disk/collection/max_size_kb/accepted_mimes` | Validated per file in the Livewire components. `disk` defaults to `public` (back-compat); use a private disk for confidential files. A new disk applies to new uploads only. |
+| `attachments.enabled/disk/collection/max_size_kb/accepted_mimes` | Validated per file in the Livewire components. `disk` defaults to the private `local` disk; never use `public`. A new disk applies to new uploads only. Stored names are a slug plus the detected-type extension, never the client's extension. |
 | `nova.register_resources` / `nova.group` / `nova.user_resource` | See Nova below. |
 | `layout` | Env `CUSTOMER_SUPPORT_LAYOUT`, default `components.layouts.app`. |
 
@@ -158,7 +158,7 @@ Make queued listeners implement `Illuminate\Contracts\Events\ShouldHandleEventsA
 - `php artisan vendor:publish --tag=customer-support-views` copies everything to `resources/views/vendor/customer-support/`. Publish only if you must, and delete the files you did not change.
 - Published files shadow the package views and `composer update` never refreshes them. After each upgrade, diff them against `vendor/a2zwebltd/laravel-customer-support/resources/views` and re-apply the package fixes.
 - To recolour, change `--color-accent` (and `-content`, `-foreground`) in the host theme. There is no accent config key, and the views need no editing. Keep new classes on the same `var(--color-accent…)` tokens instead of fixed palette colours.
-- In overridden views, keep every string in `__()` and link attachments with `route($prefix.'attachment', ['ticket' => $ticket, 'media' => $media->getKey()])`. `$media->getUrl()` fails on a private disk and leaks files on a public one.
+- In overridden views, keep every string in `__()` and link attachments with `route($prefix.'attachment', ['ticket' => $ticket, 'media' => $media->uuid])`. `$media->getUrl()` fails on a private disk and leaks files on a public one.
 - File uploads: keep the one-file staging pattern from `TicketCreate` / `TicketShow`. The input is `<input type="file" wire:model="attachment">` with no `multiple`. `updatedAttachment()` validates it and appends it to `$attachments`, and `removeAttachment($index)` drops one. Livewire's S3 temporary-upload driver throws on `multiple`.
 
 ### Nova
@@ -225,4 +225,4 @@ it('moves the ticket to AwaitingCustomer on an agent reply', function () {
 - Livewire component aliases: `customer-support.tickets-index`, `customer-support.ticket-create`, `customer-support.ticket-show`, `customer-support.admin-tickets-dashboard`.
 - Mails are queued, so use `Mail::assertQueued`, not `assertSent`. Internal notes: `Mail::assertNothingQueued()`.
 - Mail locale: with a `HasLocalePreference` user, `Mail::assertQueued(TicketCreatedMail::class, fn ($m) => $m->locale === 'pl')`.
-- Attachments: `$this->actingAs($owner)->get(route('support.attachment', ['ticket' => $ticket, 'media' => $media->id]))->assertOk()`, and `assertForbidden()` for another customer. Use `Storage::fake('local')` with `attachments.disk` set to `local`.
+- Attachments: `$this->actingAs($owner)->get(route('support.attachment', ['ticket' => $ticket, 'media' => $media->uuid]))->assertOk()`, and `assertForbidden()` for another customer. Use `Storage::fake('local')` with `attachments.disk` set to `local`.

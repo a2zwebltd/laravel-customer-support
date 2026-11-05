@@ -7,6 +7,7 @@ use A2ZWeb\CustomerSupport\Events\TicketCreated;
 use A2ZWeb\CustomerSupport\Mail\TicketCreatedMail;
 use A2ZWeb\CustomerSupport\Models\SupportTicket;
 use A2ZWeb\CustomerSupport\Models\SupportTicketMessage;
+use A2ZWeb\CustomerSupport\Support\AttachmentFileName;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -76,14 +77,16 @@ class CreateTicket
     {
         if ($file instanceof TemporaryUploadedFile) {
             $model->addMediaFromString($file->get())
-                ->usingFileName($file->getClientOriginalName())
+                ->usingFileName(AttachmentFileName::for($file))
                 ->toMediaCollection($collection);
 
             return;
         }
 
         if ($file instanceof UploadedFile) {
-            $model->addMedia($file)->toMediaCollection($collection);
+            $model->addMedia($file)
+                ->usingFileName(AttachmentFileName::for($file))
+                ->toMediaCollection($collection);
         }
     }
 

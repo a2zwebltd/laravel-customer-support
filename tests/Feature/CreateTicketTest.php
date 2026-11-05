@@ -39,7 +39,7 @@ it('creates a ticket with a generated ticket number, default status and SLA due 
 
 it('attaches uploaded files to the first message (single consume)', function () {
     Mail::fake();
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = User::factory()->create();
     $file = UploadedFile::fake()->create('screenshot.png', 50, 'image/png');
@@ -72,4 +72,42 @@ it('emails the customer and admins on creation', function () {
 
     Mail::assertQueued(TicketCreatedMail::class, fn ($m) => $m->hasTo('cust@example.com') && $m->forAgent === false);
     Mail::assertQueued(TicketCreatedMail::class, fn ($m) => $m->hasTo('agents@example.com') && $m->forAgent === true);
+});
+
+it('stores attachments on the private local disk by default', function () {
+    Mail::fake();
+    Storage::fake('local');
+
+    $user = User::factory()->create();
+
+    $ticket = app(CreateTicket::class)->execute(new TicketData(
+        userId: $user->id,
+        subject: 'Private attachment',
+        description: 'Should not be public.',
+        category: TicketCategory::Bug,
+        attachments: [UploadedFile::fake()->create('report.pdf', 20, 'application/pdf')],
+    ));
+
+    expect(config('customer-support.attachments.disk'))->toBe('local')
+        ->and($ticket->messages()->first()->getFirstMedia('attachments')->disk)->toBe('local');
+});
+
+it('names stored attachments from the detected content type, never the client extension', function () {
+    Mail::fake();
+    Storage::fake('local');
+
+    $user = User::factory()->create();
+    // A real upload: the MIME type comes from the bytes (finfo), not the name.
+    $png = UploadedFile::fake()->image('real.png', 10, 10);
+    $polyglot = new UploadedFile($png->getRealPath(), 'Invoice March.HTML', null, null, true);
+
+    $ticket = app(CreateTicket::class)->execute(new TicketData(
+        userId: $user->id,
+        subject: 'Polyglot',
+        description: 'An image named like a web page.',
+        category: TicketCategory::Bug,
+        attachments: [$polyglot],
+    ));
+
+    expect($ticket->messages()->first()->getFirstMedia('attachments')->file_name)->toBe('invoice-march.png');
 });

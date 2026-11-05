@@ -127,16 +127,17 @@ return [
     | route, which checks the ticket and message policies and streams the file
     | from its disk. Any disk works: 'public', a private local disk or S3.
     |
-    | `disk` defaults to 'public' for backwards compatibility, but files on a
-    | public disk can still be fetched by anyone who learns their URL. For
-    | confidential data use a private disk (e.g. 'local' or a private S3
-    | bucket). Changing the disk applies to new uploads only; move existing
-    | files and update `media.disk` yourself.
+    | `disk` defaults to the private 'local' disk. Never use 'public': files on
+    | a public disk can be fetched by anyone who learns their URL, bypassing
+    | the ticket policy. A private S3 bucket works too. Changing the disk
+    | applies to new uploads only; move existing files and update `media.disk`
+    | yourself. Stored file names are a slug of the original name plus an
+    | extension taken from the detected content type, never the client's.
     |
     */
     'attachments' => [
         'enabled' => true,
-        'disk' => 'public',
+        'disk' => env('CUSTOMER_SUPPORT_ATTACHMENTS_DISK', 'local'),
         'collection' => 'attachments',
         'max_size_kb' => 10240,
         'accepted_mimes' => [
