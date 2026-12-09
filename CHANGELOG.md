@@ -2,6 +2,16 @@
 
 All notable changes to `a2zwebltd/laravel-customer-support` are documented here.
 
+## v1.3.1
+
+### Changed
+
+- **Ticket lists are ordered by creation date.** `TicketsIndex` now defaults to the new `newest` sort (`created_at` desc), and the agent `TicketsDashboard` orders the same way. A reply no longer moves an old ticket to the top. Sorting by last activity is still available as the `recent` option ("Most recent activity").
+
+### Upgrade notes
+
+- If you published `livewire/tickets-index.blade.php`, add `<flux:select.option value="newest">{{ __('Newest first') }}</flux:select.option>` to the sort select, and translate `Newest first` in your `lang/*.json`.
+
 ## v1.3.0
 
 ### Security

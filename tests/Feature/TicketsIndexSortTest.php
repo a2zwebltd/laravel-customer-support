@@ -29,3 +29,26 @@ it('sorts by priority without MySQL-only functions', function () {
         ->set('sort', 'priority')
         ->assertSeeInOrder([':urgent', ':high', ':normal', ':low']);
 });
+
+it('lists the newest tickets first by default, regardless of later activity', function () {
+    $user = User::factory()->create();
+    $old = SupportTicket::factory()->create(['user_id' => $user->id, 'created_at' => now()->subDays(3), 'last_activity_at' => now()]);
+    $new = SupportTicket::factory()->create(['user_id' => $user->id, 'created_at' => now()->subDay(), 'last_activity_at' => now()->subDay()]);
+
+    actingAs($user);
+
+    Livewire::test(TicketsIndex::class)
+        ->assertSeeInOrder([$new->ticket_number.':', $old->ticket_number.':']);
+});
+
+it('can still sort by most recent activity', function () {
+    $user = User::factory()->create();
+    $old = SupportTicket::factory()->create(['user_id' => $user->id, 'created_at' => now()->subDays(3), 'last_activity_at' => now()]);
+    $new = SupportTicket::factory()->create(['user_id' => $user->id, 'created_at' => now()->subDay(), 'last_activity_at' => now()->subDay()]);
+
+    actingAs($user);
+
+    Livewire::test(TicketsIndex::class)
+        ->set('sort', 'recent')
+        ->assertSeeInOrder([$old->ticket_number.':', $new->ticket_number.':']);
+});

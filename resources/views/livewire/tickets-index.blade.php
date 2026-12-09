@@ -52,8 +52,9 @@
                 @endforeach
             </flux:select>
             <flux:select wire:model.live="sort">
-                <flux:select.option value="recent">{{ __('Most recent activity') }}</flux:select.option>
+                <flux:select.option value="newest">{{ __('Newest first') }}</flux:select.option>
                 <flux:select.option value="oldest">{{ __('Oldest first') }}</flux:select.option>
+                <flux:select.option value="recent">{{ __('Most recent activity') }}</flux:select.option>
                 <flux:select.option value="priority">{{ __('Highest priority') }}</flux:select.option>
                 <flux:select.option value="overdue">{{ __('Overdue first') }}</flux:select.option>
             </flux:select>

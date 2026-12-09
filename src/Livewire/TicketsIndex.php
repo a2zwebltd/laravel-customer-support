@@ -29,7 +29,7 @@ class TicketsIndex extends Component
     public string $category = '';
 
     #[Url]
-    public string $sort = 'recent';
+    public string $sort = 'newest';
 
     public function updating(): void
     {
@@ -75,10 +75,11 @@ class TicketsIndex extends Component
         }
 
         $query = match ($this->sort) {
-            'oldest' => $query->orderBy('created_at'),
+            'oldest' => $query->orderBy('created_at')->orderBy('id'),
+            'recent' => $query->orderByDesc('last_activity_at')->orderByDesc('created_at'),
             'priority' => $query->orderByRaw("CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END")->orderByDesc('created_at'),
             'overdue' => $query->orderByRaw('due_at IS NULL')->orderBy('due_at'),
-            default => $query->orderByDesc('last_activity_at')->orderByDesc('created_at'),
+            default => $query->orderByDesc('created_at')->orderByDesc('id'),
         };
 
         return view('customer-support::livewire.tickets-index', [
